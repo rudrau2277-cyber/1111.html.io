@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>thexrudra | Nesh Video Editor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=Syncopate:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-charcoal: #0a0a0c;
+            --accent-emerald: #00ff87;
+            --accent-cobalt: #60efff;
+            --text-main: #f0f0f0;
+            --text-muted: #888888;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none; /* Custom cursor implementation */
+        }
+
+        body {
+            background-color: var(--bg-charcoal);
+            color: var(--text-main);
+            font-family: 'Space Grotesk', sans-serif;
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at 15% 50%, rgba(0, 255, 135, 0.05), transparent 25%),
+                              radial-gradient(circle at 85% 30%, rgba(96, 239, 255, 0.05), transparent 25%);
+        }
+
+        /* Tactile Maximalism / Film Grain Overlay */
+        .noise {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.03;
+            background-image: url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)"/%3E%3C/svg%3E');
+        }
+
+        /* Custom Interactive Cursor */
+        .cursor-dot, .cursor-outline {
+            position: fixed;
+            top: 0; left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 10000;
+            pointer-events: none;
+        }
+
+        .cursor-dot {
+            width: 8px; height: 8px;
+            background-color: var(--accent-emerald);
+        }
+
+        .cursor-outline {
+            width: 40px; height: 40px;
+            border: 1px solid var(--accent-emerald);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+
+        /* Layout & Scroll-Telling Sections */
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 5rem 10%;
+            position: relative;
+        }
+
+        /* Kinetic Typography Hero */
+        .hero-title {
+            font-family: 'Syncopate', sans-serif;
+            font-size: clamp(3rem, 8vw, 8rem);
+            text-transform: uppercase;
+            letter-spacing: -2px;
+            background: linear-gradient(to right, var(--text-main), var(--accent-emerald), var(--accent-cobalt));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: gradientFlow 5s linear infinite;
+            text-align: center;
+            line-height: 1.1;
+        }
+
+        @keyframes gradientFlow {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-top: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+        }
+
+        /* Glassmorphism Badges */
+        .badge-container {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .badge {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            padding: 0.5rem 1.2rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            color: var(--accent-emerald);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Grid / Bento Box Concept */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            width: 100%;
+            max-width: 1200px;
+            margin-top: 4rem;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            transition: transform 0.4s ease, border-color 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent-cobalt);
+        }
+
+        .glass-card h3 {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: var(--text-main);
+        }
+
+        .glass-card p {
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* Animated CTA Button */
+        .cta-wrapper {
+            margin-top: 3rem;
+            position: relative;
+        }
+
+        .cta-btn {
+            display: inline-block;
+            background: transparent;
+            color: var(--bg-charcoal);
+            text-decoration: none;
+            padding: 1rem 3rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 50px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            background: var(--accent-emerald);
+            border: none;
+        }
+
+        .cta-btn:hover {
+            box-shadow: 0 0 30px rgba(0, 255, 135, 0.4);
+            transform: scale(1.05);
+        }
+
+        /* Scroll Reveal Utility Classes */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="noise"></div>
+
+    <div class="cursor-dot" data-cursor-dot></div>
+    <div class="cursor-outline" data-cursor-outline></div>
+
+    <section id="hero">
+        <h1 class="hero-title reveal">thexrudra</h1>
+        <p class="hero-subtitle reveal" style="transition-delay: 0.1s;">Nesh Video Editor & Creative Consultant</p>
+        
+        <div class="badge-container reveal" style="transition-delay: 0.2s;">
+            <div class="badge">Open for Paid Collabs ??</div>
+            <div class="badge">Meta Ads Whitelisting</div>
+            <div class="badge">Cinematic Pacing</div>
+        </div>
+
+        <div class="cta-wrapper reveal" style="transition-delay: 0.3s;">
+            <a href="https://www.instagram.com/thexrudra?igsh=MWo2OTB4ZzBjb25z" target="_blank" class="cta-btn hover-target">
+                DM for Rates ??
+            </a>
+        </div>
+    </section>
+
+    <section id="expertise">
+        <h2 class="hero-title reveal" style="font-size: clamp(2rem, 5vw, 4rem);">Visual Storytelling</h2>
+        <p class="hero-subtitle reveal">Beyond mere editing.</p>
+
+        <div class="bento-grid">
+            <div class="glass-card reveal">
+                <h3>Cinematic Craftsmanship</h3>
+                <p>Translating raw footage into a "nature distilled" aesthetic. Utilizing muted, earthy tones and organic sophistication to hold viewer retention.</p>
+            </div>
+            <div class="glass-card reveal" style="transition-delay: 0.1s;">
+                <h3>Algorithmic Optimization</h3>
+                <p>Crafting 9:16 vertical 4K assets specifically structured for the 2025 Instagram Creator Marketplace and algorithm.</p>
+            </div>
+            <div class="glass-card reveal" style="transition-delay: 0.2s;">
+                <h3>Brand Scaling Bundles</h3>
+                <p>Value-based pricing models including Reels + Stories + Partnership Ad Codes for seamless brand integration and Meta whitelisting.</p>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Custom Interactive Cursor Logic
+        const cursorDot = document.querySelector('[data-cursor-dot]');
+        const cursorOutline = document.querySelector('[data-cursor-outline]');
+        const hoverTargets = document.querySelectorAll('.hover-target, .glass-card');
+
+        window.addEventListener('mousemove', function(e) {
+            const posX = e.clientX;
+            const posY = e.clientY;
+
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+            
+            // Add a slight delay to the outline for a smooth cinematic feel
+            cursorOutline.animate({
+                left: `${posX}px`,
+                top: `${posY}px`
+            }, { duration: 500, fill: "forwards" });
+        });
+
+        // Expand cursor on interactive elements
+        hoverTargets.forEach(target => {
+            target.addEventListener('mouseenter', () => {
+                cursorOutline.style.width = '60px';
+                cursorOutline.style.height = '60px';
+                cursorOutline.style.backgroundColor = 'rgba(0, 255, 135, 0.1)';
+            });
+            target.addEventListener('mouseleave', () => {
+                cursorOutline.style.width = '40px';
+                cursorOutline.style.height = '40px';
+                cursorOutline.style.backgroundColor = 'transparent';
+            });
+        });
+
+        // Scroll Reveal Mechanics (Simulating Scrollytelling)
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 100;
+
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+        window.addEventListener("scroll", reveal);
+        // Trigger once on load
+        reveal();
+    </script>
+</body>
+</html>
